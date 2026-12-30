@@ -157,6 +157,7 @@ const QUALITY_CHORD_INTERVALS = {
     "dim7":   [0, 3, 6, 9]
 };
 
+// 機能ラベル: T / S.D. / D が主機能、sub は代理、括弧付きは弱い／準機能を表す。
 const SCALES = [
     {
         name: "Major",
@@ -193,7 +194,8 @@ const SCALES = [
         canvasId: "canvas-natural-minor",
         intervals: [0, 2, 3, 5, 7, 8, 10],
         qualities: ["m7", "m7b5", "maj7", "m7", "m7", "maj7", "7"],
-        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "S.D. sub", "S.D. sub"]
+        // Ⅴは導音を持たないm7のため、強いドミナントではなく弱い（準）ドミナントとして (D)。
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "(D)", "S.D. sub", "S.D. sub"]
     }
 ];
 

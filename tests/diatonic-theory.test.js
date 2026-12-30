@@ -121,6 +121,16 @@ describe("diatonic-theory pure logic", () => {
         assert.equal(aHarmonicChords[6].chordText, "G♯dim7");
     });
 
+    it("Natural Minor のⅤは弱いドミナントとして (D) になる", () => {
+        const naturalMinor = SCALES.find((s) => s.name === "Natural Minor");
+        const harmonicMinor = SCALES.find((s) => s.name === "Harmonic Minor");
+        const melodicMinor = SCALES.find((s) => s.name === "Melodic Minor");
+
+        assert.equal(buildFourVoiceChordSequence("A", naturalMinor)[4].functionLabel, "(D)");
+        assert.equal(buildFourVoiceChordSequence("A", harmonicMinor)[4].functionLabel, "D");
+        assert.equal(buildFourVoiceChordSequence("A", melodicMinor)[4].functionLabel, "D");
+    });
+
     it("URLクエリパラメータの変換マッピングが整合している", () => {
         assert.equal(PARAM_TO_KEY["bb"], "B♭");
         assert.equal(PARAM_TO_KEY["gs"], "A♭ (G♯)");
