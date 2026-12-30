@@ -160,13 +160,15 @@ const QUALITY_CHORD_INTERVALS = {
 // 機能ラベル: T / S.D. / D が主機能、sub は代理、括弧付きは弱い／準機能を表す。
 const SCALES = [
     {
-        name: "Major",
+        // Melodic Major (Mixolydian ♭6): 1 2 3 4 5 ♭6 ♭7
+        // Ⅴは導音を持たないm7のため弱い（準）ドミナントとして (D)。
+        name: "Melodic Major",
         keySigMode: "major",
-        targetId: "staff-major",
-        canvasId: "canvas-major",
-        intervals: [0, 2, 4, 5, 7, 9, 11],
-        qualities: ["maj7", "m7", "m7", "maj7", "7", "m7", "m7b5"],
-        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "T sub", "D sub"]
+        targetId: "staff-melodic-major",
+        canvasId: "canvas-melodic-major",
+        intervals: [0, 2, 4, 5, 7, 8, 10],
+        qualities: ["7", "m7b5", "m7b5", "mmaj7", "m7", "maj7s5", "7"],
+        functions: ["T", "S.D.", "T sub", "S.D.", "(D)", "S.D. sub", "S.D. sub"]
     },
     {
         // Harmonic Major: 1 2 3 4 5 ♭6 7
@@ -179,15 +181,13 @@ const SCALES = [
         functions: ["T", "S.D.", "T sub", "S.D.", "D", "S.D. sub", "D sub"]
     },
     {
-        // Melodic Major (Mixolydian ♭6): 1 2 3 4 5 ♭6 ♭7
-        // Ⅴは導音を持たないm7のため弱い（準）ドミナントとして (D)。
-        name: "Melodic Major",
+        name: "Natural Major",
         keySigMode: "major",
-        targetId: "staff-melodic-major",
-        canvasId: "canvas-melodic-major",
-        intervals: [0, 2, 4, 5, 7, 8, 10],
-        qualities: ["7", "m7b5", "m7b5", "mmaj7", "m7", "maj7s5", "7"],
-        functions: ["T", "S.D.", "T sub", "S.D.", "(D)", "S.D. sub", "S.D. sub"]
+        targetId: "staff-natural-major",
+        canvasId: "canvas-natural-major",
+        intervals: [0, 2, 4, 5, 7, 9, 11],
+        qualities: ["maj7", "m7", "m7", "maj7", "7", "m7", "m7b5"],
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "T sub", "D sub"]
     },
     {
         name: "Melodic Minor",

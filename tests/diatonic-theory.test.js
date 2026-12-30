@@ -56,8 +56,8 @@ describe("diatonic-theory pure logic", () => {
         }
     });
 
-    it("C Major のスケール構成音とディグリー表記が期待通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+    it("C Natural Major のスケール構成音とディグリー表記が期待通りになる", () => {
+        const major = SCALES.find((s) => s.name === "Natural Major");
         assert.deepEqual(
             spellScaleNotes("C", major.intervals, major),
             ["C", "D", "E", "F", "G", "A", "B"]
@@ -82,7 +82,7 @@ describe("diatonic-theory pure logic", () => {
     });
 
     it("異名同音キーとマイナー調号基準のスペル・フラット優先が意図通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+        const major = SCALES.find((s) => s.name === "Natural Major");
         const minor = SCALES.find((s) => s.name === "Natural Minor");
 
         // Major でのフラット優先判定
@@ -102,7 +102,7 @@ describe("diatonic-theory pure logic", () => {
     });
 
     it("4声和音の構成音とコードテキスト（maj7 / 7 / m7(♭5) / dim7）が期待通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+        const major = SCALES.find((s) => s.name === "Natural Major");
         const cMajorChords = buildFourVoiceChordSequence("C", major);
         assert.equal(cMajorChords[0].chordText, "C△7");
         assert.deepEqual(
@@ -125,9 +125,9 @@ describe("diatonic-theory pure logic", () => {
         assert.deepEqual(
             SCALES.map((s) => s.name),
             [
-                "Major",
-                "Harmonic Major",
                 "Melodic Major",
+                "Harmonic Major",
+                "Natural Major",
                 "Melodic Minor",
                 "Harmonic Minor",
                 "Natural Minor"
