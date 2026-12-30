@@ -56,8 +56,8 @@ describe("diatonic-theory pure logic", () => {
         }
     });
 
-    it("C Major のスケール構成音とディグリー表記が期待通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+    it("C Natural Major のスケール構成音とディグリー表記が期待通りになる", () => {
+        const major = SCALES.find((s) => s.name === "Natural Major");
         assert.deepEqual(
             spellScaleNotes("C", major.intervals, major),
             ["C", "D", "E", "F", "G", "A", "B"]
@@ -82,7 +82,7 @@ describe("diatonic-theory pure logic", () => {
     });
 
     it("異名同音キーとマイナー調号基準のスペル・フラット優先が意図通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+        const major = SCALES.find((s) => s.name === "Natural Major");
         const minor = SCALES.find((s) => s.name === "Natural Minor");
 
         // Major でのフラット優先判定
@@ -102,7 +102,7 @@ describe("diatonic-theory pure logic", () => {
     });
 
     it("4声和音の構成音とコードテキスト（maj7 / 7 / m7(♭5) / dim7）が期待通りになる", () => {
-        const major = SCALES.find((s) => s.name === "Major");
+        const major = SCALES.find((s) => s.name === "Natural Major");
         const cMajorChords = buildFourVoiceChordSequence("C", major);
         assert.equal(cMajorChords[0].chordText, "C△7");
         assert.deepEqual(
@@ -119,6 +119,36 @@ describe("diatonic-theory pure logic", () => {
         const aHarmonicChords = buildFourVoiceChordSequence("A", harmonicMinor);
         assert.equal(aHarmonicChords[1].chordText, "Bm7(♭5)");
         assert.equal(aHarmonicChords[6].chordText, "G♯dim7");
+    });
+
+    it("Harmonic Major / Melodic Major の定義とコードが期待通りになる", () => {
+        assert.deepEqual(
+            SCALES.map((s) => s.name),
+            [
+                "Melodic Major",
+                "Harmonic Major",
+                "Natural Major",
+                "Melodic Minor",
+                "Harmonic Minor",
+                "Natural Minor"
+            ]
+        );
+
+        const harmonicMajor = SCALES.find((s) => s.name === "Harmonic Major");
+        assert.deepEqual(harmonicMajor.intervals, [0, 2, 4, 5, 7, 8, 11]);
+        assert.deepEqual(
+            buildFourVoiceChordSequence("C", harmonicMajor).map((c) => c.chordText),
+            ["C△7", "Dm7(♭5)", "Em7", "Fm△7", "G7", "A♭△7(#5)", "Bdim7"]
+        );
+        assert.equal(buildFourVoiceChordSequence("C", harmonicMajor)[4].functionLabel, "D");
+
+        const melodicMajor = SCALES.find((s) => s.name === "Melodic Major");
+        assert.deepEqual(melodicMajor.intervals, [0, 2, 4, 5, 7, 8, 10]);
+        assert.deepEqual(
+            buildFourVoiceChordSequence("C", melodicMajor).map((c) => c.chordText),
+            ["C7", "Dm7(♭5)", "Em7(♭5)", "Fm△7", "Gm7", "A♭△7(#5)", "B♭7"]
+        );
+        assert.equal(buildFourVoiceChordSequence("C", melodicMajor)[4].functionLabel, "(D)");
     });
 
     it("Natural Minor のⅤは弱いドミナントとして (D) になる", () => {
