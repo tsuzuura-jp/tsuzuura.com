@@ -157,6 +157,7 @@ const QUALITY_CHORD_INTERVALS = {
     "dim7":   [0, 3, 6, 9]
 };
 
+// 機能ラベル: T / S.D. / D が主機能、sub は代理、括弧付きは弱い／準機能を表す。
 const SCALES = [
     {
         name: "Major",
@@ -164,7 +165,8 @@ const SCALES = [
         targetId: "staff-major",
         canvasId: "canvas-major",
         intervals: [0, 2, 4, 5, 7, 9, 11],
-        qualities: ["maj7", "m7", "m7", "maj7", "7", "m7", "m7b5"]
+        qualities: ["maj7", "m7", "m7", "maj7", "7", "m7", "m7b5"],
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "T sub", "D sub"]
     },
     {
         name: "Melodic Minor",
@@ -173,7 +175,8 @@ const SCALES = [
         canvasId: "canvas-melodic-minor",
         intervals: [0, 2, 3, 5, 7, 9, 11],
         descendingIntervals: [0, 2, 3, 5, 7, 8, 10],
-        qualities: ["mmaj7", "m7", "maj7s5", "7", "7", "m7b5", "m7b5"]
+        qualities: ["mmaj7", "m7", "maj7s5", "7", "7", "m7b5", "m7b5"],
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "T sub", "D sub"]
     },
     {
         name: "Harmonic Minor",
@@ -181,7 +184,8 @@ const SCALES = [
         targetId: "staff-harmonic-minor",
         canvasId: "canvas-harmonic-minor",
         intervals: [0, 2, 3, 5, 7, 8, 11],
-        qualities: ["mmaj7", "m7b5", "maj7s5", "m7", "7", "maj7", "dim7"]
+        qualities: ["mmaj7", "m7b5", "maj7s5", "m7", "7", "maj7", "dim7"],
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "D", "S.D. sub", "D sub"]
     },
     {
         name: "Natural Minor",
@@ -189,7 +193,9 @@ const SCALES = [
         targetId: "staff-natural-minor",
         canvasId: "canvas-natural-minor",
         intervals: [0, 2, 3, 5, 7, 8, 10],
-        qualities: ["m7", "m7b5", "maj7", "m7", "m7", "maj7", "7"]
+        qualities: ["m7", "m7b5", "maj7", "m7", "m7", "maj7", "7"],
+        // Ⅴは導音を持たないm7のため、強いドミナントではなく弱い（準）ドミナントとして (D)。
+        functions: ["T", "S.D. sub", "T sub", "S.D.", "(D)", "S.D. sub", "S.D. sub"]
     }
 ];
 
@@ -223,6 +229,27 @@ function getScaleKeySignatureInfo(selectedKey, scale) {
         return MAJOR_KEY_SIGNATURE_INFO[relMajor] || { vexKey: "C", accidentalsByLetter: {} };
     }
     return MAJOR_KEY_SIGNATURE_INFO[selectedKey] || { vexKey: "C", accidentalsByLetter: {} };
+}
+
+function formatChordText(rootLabel, quality) {
+    switch (quality) {
+        case "maj7":
+            return `${rootLabel}△7`;
+        case "m7":
+            return `${rootLabel}m7`;
+        case "7":
+            return `${rootLabel}7`;
+        case "m7b5":
+            return `${rootLabel}m7(♭5)`;
+        case "maj7s5":
+            return `${rootLabel}△7(#5)`;
+        case "mmaj7":
+            return `${rootLabel}m△7`;
+        case "dim7":
+            return `${rootLabel}dim7`;
+        default:
+            return `${rootLabel}`;
+    }
 }
 
 function formatChord(rootLabel, quality) {
@@ -309,17 +336,20 @@ function parseNoteLabel(noteLabel) {
     return { letter, accidental };
 }
 
-function resolveNoteAccidental(letter, accidental, keySigAccidentals, currentStateByLetter) {
+function resolveNoteAccidental(letter, accidental, keySigAccidentals, currentStateByLetter, octave) {
     const sigAcc = keySigAccidentals[letter] || "";
-    const prevAcc = currentStateByLetter[letter] !== undefined
-        ? currentStateByLetter[letter]
+    // 臨時記号は同一オクターブ（同一線・間）の音にのみ小節内で及ぶため、
+    // 状態は音名だけでなくオクターブ込みで管理する。octave 省略時は従来通り音名のみ。
+    const stateKey = octave === undefined ? letter : `${letter}|${octave}`;
+    const prevAcc = currentStateByLetter[stateKey] !== undefined
+        ? currentStateByLetter[stateKey]
         : sigAcc;
 
     if (accidental === prevAcc) {
         return null;
     }
 
-    currentStateByLetter[letter] = accidental;
+    currentStateByLetter[stateKey] = accidental;
 
     if (accidental === "") {
         return "n";
@@ -406,7 +436,47 @@ function buildFourVoiceChordSequence(selectedKey, scale) {
             degree: DEGREES[degreeIdx],
             rootLabel,
             quality,
+            chordText: formatChordText(rootLabel, quality),
+            functionLabel: (scale.functions && scale.functions[degreeIdx]) || "",
             voices
         };
     });
+}
+
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        DEGREES,
+        MAJOR_DEGREE_SEMITONES,
+        LETTERS,
+        PITCH_SPELLINGS,
+        KEY_ROOT_PITCH,
+        MAJOR_START_LETTER,
+        MINOR_START_LETTER,
+        CHORD_TABLE_MINOR_START_LETTER,
+        CHORD_TABLE_PREFER_FLAT_KEYS,
+        MAJOR_KEY_SIGNATURE_INFO,
+        RELATIVE_MAJOR_KEY_FOR_MINOR,
+        SHARP_MINOR_KEYS,
+        KEY_TO_PARAM,
+        PARAM_TO_KEY,
+        HIGH_OCTAVE_KEYS,
+        PREFER_FLAT_MAJOR_KEYS,
+        QUALITY_CHORD_INTERVALS,
+        SCALES,
+        isMinorScale,
+        shouldPreferFlat,
+        getStartLetter,
+        getScaleKeySignatureInfo,
+        formatChordText,
+        formatChord,
+        getKeylessDegreeLabel,
+        spellPitchForLetter,
+        spellScaleNotes,
+        parseNoteLabel,
+        resolveNoteAccidental,
+        mapSpelledToOctaves,
+        getBaseOctaveForKey,
+        buildScalePitchSequence,
+        buildFourVoiceChordSequence
+    };
 }
