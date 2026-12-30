@@ -141,7 +141,8 @@ function renderScaleStaff(context, stave, formatterWidth, selectedKey, scale, ke
             letter,
             accidental,
             keySigInfo.accidentalsByLetter,
-            currentStateByLetter
+            currentStateByLetter,
+            item.octave
         );
         if (neededAccidental) {
             note.addModifier(new Accidental(neededAccidental));
@@ -186,7 +187,8 @@ function renderFourVoiceChordStaff(context, layout, container, svgWidth, selecte
                 letter,
                 accidental,
                 keySigInfo.accidentalsByLetter,
-                currentStateByLetter
+                currentStateByLetter,
+                v.octave
             );
             if (neededAccidental) {
                 note.addModifier(new Accidental(neededAccidental), index);

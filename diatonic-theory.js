@@ -334,17 +334,20 @@ function parseNoteLabel(noteLabel) {
     return { letter, accidental };
 }
 
-function resolveNoteAccidental(letter, accidental, keySigAccidentals, currentStateByLetter) {
+function resolveNoteAccidental(letter, accidental, keySigAccidentals, currentStateByLetter, octave) {
     const sigAcc = keySigAccidentals[letter] || "";
-    const prevAcc = currentStateByLetter[letter] !== undefined
-        ? currentStateByLetter[letter]
+    // 臨時記号は同一オクターブ（同一線・間）の音にのみ小節内で及ぶため、
+    // 状態は音名だけでなくオクターブ込みで管理する。octave 省略時は従来通り音名のみ。
+    const stateKey = octave === undefined ? letter : `${letter}|${octave}`;
+    const prevAcc = currentStateByLetter[stateKey] !== undefined
+        ? currentStateByLetter[stateKey]
         : sigAcc;
 
     if (accidental === prevAcc) {
         return null;
     }
 
-    currentStateByLetter[letter] = accidental;
+    currentStateByLetter[stateKey] = accidental;
 
     if (accidental === "") {
         return "n";

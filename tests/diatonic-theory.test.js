@@ -10,7 +10,9 @@ const {
     buildFourVoiceChordSequence,
     getKeylessDegreeLabel,
     getScaleKeySignatureInfo,
-    shouldPreferFlat
+    shouldPreferFlat,
+    parseNoteLabel,
+    resolveNoteAccidental
 } = require("../diatonic-theory.js");
 
 describe("diatonic-theory pure logic", () => {
@@ -125,5 +127,57 @@ describe("diatonic-theory pure logic", () => {
         assert.equal(PARAM_TO_KEY["cs"], "D♭ (C♯)");
         assert.equal(PARAM_TO_KEY["gb"], "F♯ (G♭)");
         assert.equal(PARAM_TO_KEY[KEY_TO_PARAM["F♯ (G♭)"].toLowerCase()], "F♯ (G♭)");
+    });
+
+    it("Melodic Minor のⅦ・第7声はオクターブが変わる場合に臨時記号が再表示される", () => {
+        // 4声コード五線譜の描画ループ（diatonic-staff.js の renderFourVoiceChordStaff
+        // と同じ順序・同じ状態管理）を再現し、Ⅶの第7声の臨時記号を調べる。
+        // 臨時記号は同一オクターブの音にのみ及ぶため、ここでは省略できない。
+        const melodicMinor = SCALES.find((s) => s.name === "Melodic Minor");
+        for (const key of Object.keys(KEY_ROOT_PITCH)) {
+            const keySigInfo = getScaleKeySignatureInfo(key, melodicMinor);
+            const chords = buildFourVoiceChordSequence(key, melodicMinor);
+            const state = {};
+            const shown = [];
+            for (const chord of chords) {
+                for (const v of chord.voices) {
+                    const { letter, accidental } = parseNoteLabel(v.label);
+                    shown.push(resolveNoteAccidental(
+                        letter, accidental, keySigInfo.accidentalsByLetter, state, v.octave
+                    ));
+                }
+            }
+            // Ⅶ（7番目の和音）の第7声 = 全体で 6*4+3 = 27番目
+            assert.notEqual(
+                shown[27], null,
+                `${key} / Melodic Minor のⅦ・第7声に臨時記号が表示されない`
+            );
+        }
+    });
+
+    it("スケール五線譜ではオクターブ込みの臨時記号判定でも表示が変わらない", () => {
+        // renderScaleStaff にも octave を渡す変更の安全網：全キー×全スケールで
+        // 音名のみの判定とオクターブ込みの判定の結果が一致すること。
+        for (const key of Object.keys(KEY_ROOT_PITCH)) {
+            for (const scale of SCALES) {
+                const keySigInfo = getScaleKeySignatureInfo(key, scale);
+                const notes = buildScalePitchSequence(key, scale);
+                const byLetter = {};
+                const byOctave = {};
+                for (const n of notes) {
+                    const { letter, accidental } = parseNoteLabel(n.label);
+                    const a = resolveNoteAccidental(
+                        letter, accidental, keySigInfo.accidentalsByLetter, byLetter
+                    );
+                    const b = resolveNoteAccidental(
+                        letter, accidental, keySigInfo.accidentalsByLetter, byOctave, n.octave
+                    );
+                    assert.equal(
+                        a, b,
+                        `${key} / ${scale.name} / ${n.label}${n.octave} の臨時記号が変わった`
+                    );
+                }
+            }
+        }
     });
 });
